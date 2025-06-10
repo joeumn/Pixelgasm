@@ -3,7 +3,7 @@ import { AppProvider, useApp } from './context/AppContext';
 import Header from './components/Header';
 import Footer from './components/Footer';
 import Router from './components/Router';
-import ErrorBoundary from './components/ErrorBoundary';
+import ErrorBoundary from '../../src/components/ErrorBoundary';
 
 function AppContent() {
   const { currentPage } = useApp();
