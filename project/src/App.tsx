@@ -3,6 +3,7 @@ import { AppProvider, useApp } from './context/AppContext';
 import Header from './components/Header';
 import Footer from './components/Footer';
 import Router from './components/Router';
+import ErrorBoundary from './components/ErrorBoundary';
 
 function AppContent() {
   const { currentPage } = useApp();
@@ -18,9 +19,11 @@ function AppContent() {
 function App() {
   return (
     <AppProvider>
-      <div className="min-h-screen bg-slate-900">
-        <AppContent />
-      </div>
+      <ErrorBoundary>
+        <div className="min-h-screen bg-slate-900">
+          <AppContent />
+        </div>
+      </ErrorBoundary>
     </AppProvider>
   );
 }

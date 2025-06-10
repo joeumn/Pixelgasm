@@ -67,18 +67,49 @@ const LiveStreamPage: React.FC = () => {
     isFollowing: false
   };
 
+  const [error, setError] = React.useState<string | null>(null);
+
   const handleTip = (amount: number) => {
-    if (userTokens >= amount) {
-      setUserTokens(prev => prev - amount);
-      // Here you would normally send the tip to the backend
-      console.log(`Sent ${amount} tokens to ${streamerData.name}`);
+    try {
+      if (userTokens >= amount) {
+        setUserTokens(prev => prev - amount);
+        // Here you would normally send the tip to the backend
+        console.log(`Sent ${amount} tokens to ${streamerData.name}`);
+        setError(null);
+      } else {
+        setError('Insufficient tokens to send tip.');
+      }
+    } catch (err) {
+      console.error('Error sending tip:', err);
+      setError('Failed to send tip. Please try again.');
     }
   };
 
   const handleSaveTipMenu = (newTips: TipMenuItem[]) => {
-    setTipMenu(newTips);
-    console.log('Tip menu updated:', newTips);
+    try {
+      setTipMenu(newTips);
+      console.log('Tip menu updated:', newTips);
+      setError(null);
+    } catch (err) {
+      console.error('Error updating tip menu:', err);
+      setError('Failed to update tip menu. Please try again.');
+    }
   };
+
+  // Render error message if any
+  if (error) {
+    return (
+      <div className="p-4 bg-red-200 text-red-800 rounded-md m-4">
+        <p>{error}</p>
+        <button
+          className="mt-2 px-4 py-2 bg-red-600 text-white rounded"
+          onClick={() => setError(null)}
+        >
+          Dismiss
+        </button>
+      </div>
+    );
+  }
 
   return (
     <div className="min-h-screen bg-slate-900">

@@ -9,6 +9,7 @@ const AccountSettingsPage: React.FC = () => {
   const [showNewPassword, setShowNewPassword] = useState(false);
   const [isSaving, setIsSaving] = useState(false);
   const [successMessage, setSuccessMessage] = useState('');
+  const [errorMessage, setErrorMessage] = useState('');
 
   const [profileForm, setProfileForm] = useState({
     username: currentUser?.username || '',
@@ -22,6 +23,7 @@ const AccountSettingsPage: React.FC = () => {
     newPassword: '',
     confirmPassword: ''
   });
+  const [passwordError, setPasswordError] = useState('');
 
   const [notificationSettings, setNotificationSettings] = useState({
     emailNotifications: true,
@@ -55,26 +57,57 @@ const AccountSettingsPage: React.FC = () => {
     );
   }
 
-  const handleSave = async () => {
-    setIsSaving(true);
-    
-    // Simulate API call
-    await new Promise(resolve => setTimeout(resolve, 1500));
-    
-    // Update user data
-    if (activeSection === 'profile') {
-      setCurrentUser({
-        ...currentUser,
-        username: profileForm.username,
-        email: profileForm.email,
-        bio: profileForm.bio,
-        avatar: profileForm.avatar
-      });
+  const validatePasswordForm = () => {
+    if (passwordForm.newPassword !== passwordForm.confirmPassword) {
+      setPasswordError('New password and confirmation do not match.');
+      return false;
     }
-    
-    setIsSaving(false);
-    setSuccessMessage('Settings saved successfully!');
-    setTimeout(() => setSuccessMessage(''), 3000);
+    if (passwordForm.newPassword.length < 8) {
+      setPasswordError('New password must be at least 8 characters long.');
+      return false;
+    }
+    // Add more validation rules as needed
+    setPasswordError('');
+    return true;
+  };
+
+  const handleSave = async () => {
+    try {
+      setIsSaving(true);
+      setErrorMessage('');
+
+      if (activeSection === 'password') {
+        if (!validatePasswordForm()) {
+          setIsSaving(false);
+          return;
+        }
+        // Simulate password update API call
+        await new Promise(resolve => setTimeout(resolve, 1500));
+        // Reset password form
+        setPasswordForm({ currentPassword: '', newPassword: '', confirmPassword: '' });
+      }
+      
+      // Simulate API call for other sections
+      await new Promise(resolve => setTimeout(resolve, 1500));
+      
+      // Update user data
+      if (activeSection === 'profile') {
+        setCurrentUser({
+          ...currentUser,
+          username: profileForm.username,
+          email: profileForm.email,
+          bio: profileForm.bio,
+          avatar: profileForm.avatar
+        });
+      }
+      
+      setSuccessMessage('Settings saved successfully!');
+      setTimeout(() => setSuccessMessage(''), 3000);
+    } catch (error) {
+      setErrorMessage('Failed to save settings. Please try again.');
+    } finally {
+      setIsSaving(false);
+    }
   };
 
   const renderProfileSettings = () => (
