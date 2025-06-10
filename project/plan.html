@@ -1,0 +1,537 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Interactive GCP Architecture Plan for Pixelgasm</title>
+    <!-- Chosen Palette: Warm Neutral (Tones of Beige, Slate, and Muted Teal) -->
+    <!-- Application Structure Plan: The SPA is designed around a multi-tiered information structure: 1) A high-level overview map. 2) A detailed service architecture diagram. 3) A deeply detailed, checklist-based implementation plan with expanded instructions, pro-tips, and founder safeguards. It includes progress tracking and persistent notes via localStorage, plus a dynamic Markdown export. -->
+    <!-- Visualization & Content Choices: 
+        1. High-Level Overview Map (HTML/CSS): Report Info -> System components. Goal -> Orient. Viz -> Simplified block diagram. Interaction -> Hover tooltips. Justification -> Provides a simple, conceptual entry point before the detailed diagrams.
+        2. Architecture Diagram (CSS Grid): Report Info -> Components & Relationships. Goal -> Organize/Relate. Viz -> Interactive flowchart. Interaction -> Click for details. Justification -> Visually communicates system flow without overlapping elements.
+        3. Management Model Chart (Chart.js): Report Info -> Service Type. Goal -> Compare. Viz -> Bar Chart. Interaction -> Hover. Justification -> Creates a quantitative comparison of operational overhead. Library -> Chart.js.
+        4. Dynamic Info Panel (HTML/JS): Report Info -> All table data. Goal -> Inform. Viz -> Text Blocks. Interaction -> Updates on click. Justification -> Provides contextual information on demand.
+        5. Interactive Accordion Plan (HTML/JS/CSS): Report Info -> Sequential plan. Goal -> Instruct & Track. Viz -> Expandable list with checkboxes/progress bar. Interaction -> Click to expand, check to complete. Justification -> Makes the implementation process an interactive, trackable experience. Progress and notes are saved to browser localStorage for persistence.
+    -->
+    <!-- CONFIRMATION: NO SVG graphics used. NO Mermaid JS used. -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@3.9.1/dist/chart.min.js"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #FDFBF8;
+        }
+        .chart-container {
+            position: relative;
+            width: 100%;
+            max-width: 900px;
+            margin-left: auto;
+            margin-right: auto;
+            height: 400px;
+            max-height: 50vh;
+        }
+        .service-box {
+            transition: all 0.2s ease-in-out;
+            border: 2px solid transparent;
+        }
+        .service-box.selected {
+            border-color: #0d9488;
+            transform: scale(1.05);
+            box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
+        }
+        .arrow { color: #94a3b8; font-size: 1.5rem; line-height: 1; }
+        .accordion-content {
+            max-height: 0;
+            overflow: hidden;
+            transition: max-height 0.5s ease-in-out;
+        }
+        .accordion-icon { transition: transform 0.3s ease-in-out; }
+        .progress-bar-bg { background-color: #e2e8f0; }
+        .progress-bar-fg {
+            background-color: #0d9488;
+            transition: width 0.5s ease-in-out;
+        }
+        .step-checkbox:checked + label div {
+            text-decoration: line-through;
+            color: #64748b;
+        }
+        .overview-box .tooltip {
+            visibility: hidden;
+            opacity: 0;
+            transition: opacity 0.3s;
+        }
+        .overview-box:hover .tooltip {
+            visibility: visible;
+            opacity: 1;
+        }
+        .pro-tip {
+            background-color: #f0fdf4; 
+            border-left: 4px solid #22c55e;
+            padding: 0.75rem;
+            margin-top: 0.5rem;
+            font-size: 0.875rem;
+        }
+    </style>
+</head>
+<body class="text-slate-700 antialiased">
+
+    <div class="container mx-auto p-4 md:p-8 max-w-7xl">
+        
+        <header class="text-center mb-10">
+            <h1 class="text-4xl md:text-5xl font-bold text-slate-800">Pixelgasm</h1>
+            <p class="mt-2 text-lg text-slate-500">Interactive Google Cloud Platform Architecture Plan</p>
+        </header>
+
+        <section id="progress-tracker" class="mb-10 max-w-4xl mx-auto">
+            <div class="bg-white p-6 rounded-2xl shadow-sm border border-slate-200/80">
+                <div class="flex justify-between items-center mb-4">
+                    <span class="font-bold text-slate-700">Overall Progress</span>
+                    <span id="progress-percentage" class="font-bold text-teal-600 text-lg">0%</span>
+                </div>
+                <div class="w-full progress-bar-bg rounded-full h-4">
+                    <div id="progress-bar" class="progress-bar-fg h-4 rounded-full" style="width: 0%;"></div>
+                </div>
+            </div>
+        </section>
+
+        <section id="high-level-overview" class="mb-10">
+            <h2 class="text-3xl font-bold text-center mb-8 text-slate-800">High-Level Overview Map</h2>
+            <div class="bg-white p-6 rounded-2xl shadow-sm border border-slate-200/80">
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-8 items-center">
+                    <div class="text-center p-4 border-2 border-dashed border-amber-300 rounded-xl bg-amber-50">
+                        <h3 class="text-2xl font-bold text-amber-800 mb-4">The User's World (Frontend)</h3>
+                        <div class="flex flex-col items-center gap-4">
+                            <div class="overview-box relative flex flex-col items-center p-4 bg-white rounded-lg shadow-md w-64">
+                                <span class="text-4xl">💻</span>
+                                <p class="font-bold mt-2">User's Computer / Browser</p>
+                                <div class="tooltip absolute bottom-full mb-2 w-max px-3 py-1.5 text-sm font-medium text-white bg-gray-900 rounded-lg shadow-sm">
+                                    This is where your users access pixelgasm.com.
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="text-center p-4 border-2 border-dashed border-sky-300 rounded-xl bg-sky-50">
+                        <h3 class="text-2xl font-bold text-sky-800 mb-4">Google Cloud (Backend)</h3>
+                        <div class="grid grid-cols-2 gap-4">
+                            <div class="overview-box relative flex flex-col items-center p-4 bg-white rounded-lg shadow-md">
+                                <span class="text-4xl">🌐</span>
+                                <p class="font-bold mt-2">Website & App Hosting</p>
+                                <p class="text-xs text-slate-500">(Cloud Run)</p>
+                                <div class="tooltip absolute bottom-full mb-2 w-max px-3 py-1.5 text-sm font-medium text-white bg-gray-900 rounded-lg shadow-sm">
+                                    Serves the main application logic and APIs.
+                                </div>
+                            </div>
+                             <div class="overview-box relative flex flex-col items-center p-4 bg-white rounded-lg shadow-md">
+                                <span class="text-4xl">📹</span>
+                                <p class="font-bold mt-2">Live Stream Processing</p>
+                                <p class="text-xs text-slate-500">(Compute Engine)</p>
+                                <div class="tooltip absolute bottom-full mb-2 w-max px-3 py-1.5 text-sm font-medium text-white bg-gray-900 rounded-lg shadow-sm">
+                                    Handles the real-time video and audio from streamers.
+                                </div>
+                            </div>
+                             <div class="overview-box relative flex flex-col items-center p-4 bg-white rounded-lg shadow-md">
+                                <span class="text-4xl">🗄️</span>
+                                <p class="font-bold mt-2">Databases</p>
+                                <p class="text-xs text-slate-500">(Cloud SQL & Firestore)</p>
+                                <div class="tooltip absolute bottom-full mb-2 w-max px-3 py-1.5 text-sm font-medium text-white bg-gray-900 rounded-lg shadow-sm">
+                                    Stores all data: user accounts, payments, chat, etc.
+                                </div>
+                            </div>
+                             <div class="overview-box relative flex flex-col items-center p-4 bg-white rounded-lg shadow-md">
+                                <span class="text-4xl">🔑</span>
+                                <p class="font-bold mt-2">Authentication</p>
+                                <p class="text-xs text-slate-500">(Firebase Auth)</p>
+                                <div class="tooltip absolute bottom-full mb-2 w-max px-3 py-1.5 text-sm font-medium text-white bg-gray-900 rounded-lg shadow-sm">
+                                    Manages user login, sign-up, and account security.
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                 <div class="text-center mt-4">
+                    <span class="text-5xl transform -rotate-90 md:rotate-0">🔗</span>
+                    <p class="text-slate-600 font-semibold">The Internet Connects Them</p>
+                </div>
+            </div>
+        </section>
+
+        <main class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+            <div class="lg:col-span-2">
+                <section id="architecture-diagram" class="bg-white p-6 rounded-2xl shadow-sm border border-slate-200/80">
+                    <h2 class="text-2xl font-bold mb-1 text-slate-800">Detailed Architecture Flow</h2>
+                    <p class="text-slate-500 mb-8">Click on any service component to see its details and justification.</p>
+                    
+                    <div class="grid grid-cols-4 gap-x-4 gap-y-2 items-center justify-items-center select-none">
+                        <div class="col-span-4 text-center">
+                            <span class="text-5xl">👤</span><p class="font-semibold">User</p>
+                        </div>
+                        <div class="col-span-4 text-center arrow">↓</div>
+                        <div id="service-cloudArmor" class="service-box cursor-pointer bg-teal-50 border-teal-200 text-teal-800 p-3 rounded-lg text-center shadow-sm w-44 col-span-2">
+                            <h3 class="font-bold">Cloud Armor</h3><p class="text-xs">DDoS Protection</p>
+                        </div>
+                        <div id="service-cloudCDN" class="service-box cursor-pointer bg-teal-50 border-teal-200 text-teal-800 p-3 rounded-lg text-center shadow-sm w-44 col-span-2">
+                            <h3 class="font-bold">Cloud CDN</h3><p class="text-xs">Content Delivery</p>
+                        </div>
+                        <div class="col-span-4 text-center arrow">↓</div>
+                        <div id="service-apiGateway" class="service-box cursor-pointer bg-sky-50 border-sky-200 text-sky-800 p-3 rounded-lg text-center shadow-sm w-44 col-span-2">
+                            <h3 class="font-bold">API Gateway</h3><p class="text-xs">API Management</p>
+                        </div>
+                        <div id="service-firebaseAuth" class="service-box cursor-pointer bg-amber-50 border-amber-200 text-amber-800 p-3 rounded-lg text-center shadow-sm w-44 col-span-2">
+                            <h3 class="font-bold">Firebase Auth</h3><p class="text-xs">User Authentication</p>
+                        </div>
+                        <div class="col-span-4 text-center arrow">↓</div>
+                        <div id="service-cloudRun" class="service-box cursor-pointer bg-indigo-50 border-indigo-200 text-indigo-800 p-4 rounded-lg text-center shadow-sm w-56 col-span-4">
+                            <h3 class="font-bold">Cloud Run</h3><p class="text-xs">Backend Application</p>
+                        </div>
+                        <div id="service-computeEngine" class="service-box cursor-pointer bg-indigo-50 border-indigo-200 text-indigo-800 p-4 rounded-lg text-center shadow-sm w-56 col-span-4 mt-2">
+                            <h3 class="font-bold">Compute Engine</h3><p class="text-xs">Media Server</p>
+                        </div>
+                        <div class="col-span-4 text-center arrow">↓</div>
+                        <div id="service-cloudSQL" class="service-box cursor-pointer bg-rose-50 border-rose-200 text-rose-800 p-3 rounded-lg text-center shadow-sm w-full">
+                            <h3 class="font-bold">Cloud SQL</h3><p class="text-xs">Transactional DB</p>
+                        </div>
+                        <div id="service-firestore" class="service-box cursor-pointer bg-rose-50 border-rose-200 text-rose-800 p-3 rounded-lg text-center shadow-sm w-full">
+                            <h3 class="font-bold">Firestore</h3><p class="text-xs">Flexible DB</p>
+                        </div>
+                        <div id="service-memorystore" class="service-box cursor-pointer bg-rose-50 border-rose-200 text-rose-800 p-3 rounded-lg text-center shadow-sm w-full">
+                            <h3 class="font-bold">Memorystore</h3><p class="text-xs">Caching</p>
+                        </div>
+                        <div id="service-cloudStorage" class="service-box cursor-pointer bg-rose-50 border-rose-200 text-rose-800 p-3 rounded-lg text-center shadow-sm w-full">
+                            <h3 class="font-bold">Cloud Storage</h3><p class="text-xs">Asset Storage</p>
+                        </div>
+                        <div class="col-span-4 text-center arrow">↓</div>
+                        <div id="service-cloudOps" class="service-box cursor-pointer bg-slate-50 border-slate-200 text-slate-800 p-3 rounded-lg text-center shadow-sm w-44 col-span-2">
+                            <h3 class="font-bold">Cloud Operations</h3><p class="text-xs">Monitoring</p>
+                        </div>
+                        <div id="service-secretManager" class="service-box cursor-pointer bg-slate-50 border-slate-200 text-slate-800 p-3 rounded-lg text-center shadow-sm w-44 col-span-2">
+                            <h3 class="font-bold">Secret Manager</h3><p class="text-xs">Secrets</p>
+                        </div>
+                    </div>
+                </section>
+            </div>
+            <div class="lg:col-span-1">
+                <aside id="details-panel" class="sticky top-8 bg-white p-6 rounded-2xl shadow-sm border border-slate-200/80 min-h-[300px]">
+                    <h2 id="details-title" class="text-2xl font-bold text-slate-800 mb-2">Select a Service</h2>
+                    <p id="details-component" class="font-semibold text-teal-600 mb-4">Click on a component in the diagram to learn more.</p>
+                    <div id="details-justification" class="text-slate-600 space-y-2">
+                        <p>The architecture is designed for scalability, security, and maintainability by leveraging Google Cloud's managed services.</p>
+                        <p>This approach allows the development team to focus on building features for Pixelgasm rather than managing infrastructure.</p>
+                    </div>
+                </aside>
+            </div>
+        </main>
+
+        <section id="management-chart" class="mt-10 bg-white p-6 rounded-2xl shadow-sm border border-slate-200/80">
+            <h2 class="text-2xl font-bold mb-1 text-slate-800">Service Management Model</h2>
+            <p class="text-slate-500 mb-6">This chart compares the level of management provided by each service. Higher bars mean less operational overhead (Serverless), while lower bars mean more granular control (IaaS).</p>
+            <div class="chart-container"><canvas id="serviceChart"></canvas></div>
+        </section>
+
+        <section id="implementation-plan" class="mt-10">
+            <h2 class="text-3xl font-bold text-center mb-2 text-slate-800">Interactive Implementation Plan</h2>
+            <div id="accordion-container" class="space-y-4 max-w-4xl mx-auto mt-6"></div>
+        </section>
+
+        <section id="notes-section" class="mt-10 max-w-4xl mx-auto">
+             <h2 class="text-3xl font-bold text-center mb-8 text-slate-800">Project Notes</h2>
+             <div class="bg-white p-6 rounded-2xl shadow-sm border border-slate-200/80">
+                <textarea id="notes-textarea" class="w-full h-48 p-3 border border-slate-300 rounded-lg focus:ring-teal-500 focus:border-teal-500" placeholder="Type your notes, ideas, or to-do items here..."></textarea>
+                <button id="save-notes-btn" class="mt-4 px-6 py-2 bg-teal-600 text-white font-semibold rounded-lg shadow-md hover:bg-teal-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-teal-500">
+                    Save Notes
+                </button>
+             </div>
+        </section>
+
+        <section id="markdown-export-section" class="mt-10 max-w-4xl mx-auto">
+            <h2 class="text-3xl font-bold text-center mb-8 text-slate-800">Markdown Export</h2>
+            <div class="bg-white p-6 rounded-2xl shadow-sm border border-slate-200/80">
+               <textarea id="markdown-export-textarea" readonly class="w-full h-64 p-3 border bg-slate-50 border-slate-300 rounded-lg font-mono text-sm" placeholder="Your Markdown plan will appear here..."></textarea>
+               <button id="copy-markdown-btn" class="mt-4 px-6 py-2 bg-slate-600 text-white font-semibold rounded-lg shadow-md hover:bg-slate-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-slate-500">
+                   Copy to Clipboard
+               </button>
+            </div>
+        </section>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            const servicesData = [
+                { id: 'cloudRun', component: 'Backend Application (Node.js)', service: 'Cloud Run', justification: 'Serverless & Scalable: Automatically scales your app (even to zero) so you only pay for what you use. No server management required.', managementLevel: 3, category: 'core' },
+                { id: 'apiGateway', component: 'API Management & Security', service: 'API Gateway', justification: 'Control & Protection: Creates a secure entry point for your APIs, handling authentication, monitoring, and rate limiting.', managementLevel: 3, category: 'core' },
+                { id: 'firebaseAuth', component: 'User Authentication', service: 'Firebase Authentication', justification: 'Complete Auth System: Provides a secure, managed service for user sign-up, login, and JWT management, with easy-to-use SDKs.', managementLevel: 3, category: 'core' },
+                { id: 'cloudSQL', component: 'Transactional Database (Tokens, Payments)', service: 'Cloud SQL (PostgreSQL)', justification: 'Data Integrity: A fully managed relational database perfect for structured data that requires strong consistency (ACID compliance).', managementLevel: 2, category: 'data' },
+                { id: 'firestore', component: 'Flexible Database (Chat, Profiles)', service: 'Firestore', justification: 'Real-time & Scalable: A serverless NoSQL database that excels at handling large volumes of unstructured data and real-time updates.', managementLevel: 3, category: 'data' },
+                { id: 'memorystore', component: 'High-Speed Caching', service: 'Memorystore for Redis', justification: 'Performance Boost: An in-memory cache to store frequently accessed data, reducing database load and speeding up response times.', managementLevel: 2, category: 'data' },
+                { id: 'computeEngine', component: 'Media Server Hosting (e.g., Mediasoup)', service: 'Compute Engine', justification: 'Full Control: Provides a virtual machine for running specialized software like a WebRTC media server, giving you full configuration control.', managementLevel: 1, category: 'core' },
+                { id: 'cloudStorage', component: 'Stream Recordings & Asset Storage', service: 'Cloud Storage', justification: 'Durable & Cost-Effective: A global, highly durable object storage solution for user uploads, recorded streams, and static files.', managementLevel: 3, category: 'data' },
+                { id: 'cloudCDN', component: 'Content Delivery (CDN)', service: 'Cloud CDN', justification: 'Global Speed: Caches your content at Google\'s network edge, ensuring low-latency delivery to users worldwide.', managementLevel: 2, category: 'delivery' },
+                { id: 'cloudArmor', component: 'Application & DDoS Protection', service: 'Cloud Armor', justification: 'Edge Security: Protects your application from common web attacks and DDoS threats before they reach your backend.', managementLevel: 2, 'delivery': 'operations' },
+                { id: 'cloudOps', component: 'Monitoring & Logging', service: 'Cloud Operations Suite', justification: 'Operational Insight: A centralized suite for logging, monitoring, and error reporting to quickly diagnose and resolve issues.', managementLevel: 2, category: 'operations' },
+                { id: 'secretManager', component: 'Secrets Management (API Keys, etc.)', service: 'Secret Manager', justification: 'Secure Credentials: Provides a secure and convenient way to store and manage API keys, passwords, and other sensitive data.', managementLevel: 2, category: 'operations' }
+            ];
+
+            let planData = [
+                {
+                    stage: "Stage 0: Local Development & Prerequisites",
+                    description: "Setup your local environment before touching the cloud. This is the foundation for everything else.",
+                    steps: [
+                        { id: 's0-1', service: "Setup Node.js Project", instructions: "This is done on your own computer. A well-organized project is easier to manage. <ol><li>Create a new folder for your project (e.g., `pixelgasm-backend`).</li><li>Open a terminal in that folder and run `npm init -y`.</li><li>Install essential libraries: `npm install express mediasoup` for your core app, and `npm install -D nodemon` for easier development.</li></ol>", completed: false },
+                        { id: 's0-2', service: "Integrate Payment Provider", instructions: "GCP doesn't handle payments. Stripe is the industry standard. <ol><li>Go to <strong>stripe.com</strong> and create an account.</li><li>Install the Stripe Node.js library: `npm install stripe`.</li><li>Get your 'Test' API keys from the Stripe dashboard. We'll use these for development.</li></ol><div class='pro-tip'><strong>Pro-Tip:</strong> Never, ever commit API keys to your code repository (like GitHub). This is a massive security risk. We'll put these in Secret Manager in the next stage.</div>", completed: false },
+                        { id: 's0-3', service: "Create a Dockerfile", instructions: "A `Dockerfile` is a recipe to build your application into a portable container that Cloud Run can use. This is a vital skill. <ol><li>In your project's root folder, create a file named `Dockerfile` (no extension).</li><li>Add commands to copy your `package.json`, install dependencies with `npm install`, copy your code, and define the start command (e.g., `CMD ['node', 'server.js']`).</li></ol>", completed: false }
+                    ]
+                },
+                {
+                    stage: "Stage 0.5: Bridging Local & Cloud",
+                    description: "Set up the tools and services that connect your computer to Google Cloud.",
+                    steps: [
+                        { id: 's0.5-1', service: "Install & Auth gcloud CLI", instructions: "The `gcloud` command-line interface is your main tool for interacting with GCP from your terminal. <ol><li>Follow the official Google Cloud documentation to install the SDK for your operating system.</li><li>Once installed, run `gcloud init` to log in with your Google account and select the GCP project you created for Pixelgasm.</li></ol>", completed: false },
+                        { id: 's0.5-2', service: "Setup Artifact Registry", instructions: "This is a private 'Docker Hub' for your project. It's where you'll store your application containers before deploying them to Cloud Run. <ol><li>In the GCP Console, search for <strong>Artifact Registry</strong>.</li><li>Click 'Create Repository'. Give it a name, select 'Docker' as the format, and choose the same region as your other services.</li></ol>", completed: false }
+                    ]
+                },
+                {
+                    stage: "Stage 1: Foundational Setup on GCP",
+                    description: "Establish the core infrastructure for data, storage, and security.",
+                    steps: [
+                        { id: 's1-1', service: "Secret Manager: Store Your Keys", instructions: "Now, let's secure the Stripe keys you got earlier. <ol><li>In GCP Console, search for <strong>Secret Manager</strong>.</li><li>Click <strong>Create Secret</strong>. Name it `stripe-test-api-key`.</li><li>Enter the value. Later, your Cloud Run service will be granted a permission (an IAM role) to read this secret at runtime.</li></ol>", completed: false },
+                        { id: 's1-2', service: "Cloud Storage Bucket", instructions: "Create a 'bucket' to hold files. <ol><li>In GCP Console, find <strong>Cloud Storage</strong>.</li><li>Click <strong>Create Bucket</strong>, give it a globally unique name.</li><li>Choose a location and select <strong>Standard</strong> storage class.</li><div class='pro-tip'><strong>Pro-Tip:</strong> Enable 'Uniform' access control. It's simpler and more secure for most modern applications.</div></ol>", completed: false },
+                        { id: 's1-3', service: "Databases: Cloud SQL & Firestore", instructions: "Set up your two databases. <ol><li><strong>Cloud SQL (PostgreSQL):</strong> Find Cloud SQL, 'Create Instance', choose PostgreSQL. Set an ID, a strong password (and save it in Secret Manager!).</li><li><strong>Firestore:</strong> Find Firestore, 'Create Database'. Choose <strong>Native mode</strong> and select a location.</li></ol>", completed: false },
+                        { id: 's1-4', service: "Database Schema Management", instructions: "Your database tables will change. A migration tool tracks these changes in code. This will save you from huge headaches later. <ol><li>In your Node.js project, install a tool like Knex.js: `npm install knex pg`.</li><li>Run `knex init` to create a `knexfile.js`.</li><li>Configure the knexfile to connect to your local database for development, and use environment variables for your production Cloud SQL instance.</li></ol>", completed: false }
+                    ]
+                },
+                {
+                    stage: "Stage 2: Application Core Deployment",
+                    description: "Deploy the main backend logic and specialized media server.",
+                    steps: [
+                        { id: 's2-1', service: "Deploy to Cloud Run", instructions: "Deploy your containerized Node.js backend. <ol><li>From your terminal, in your project directory, build and push your Docker image to Artifact Registry.</li><li>In GCP Console, find <strong>Cloud Run</strong>, 'Create Service', and select the image you just pushed.</li><li>Set memory/CPU. For 500+ users, set min instances to 2-3 and max to 20+.</li><li>Allow 'unauthenticated' for now. We secure it next.</li></ol>", completed: false },
+                        { id: 's2-2', service: "Deploy Media Server on Compute Engine", instructions: "For Mediasoup. <ol><li>In GCP Console, find <strong>Compute Engine</strong>.</li><li>'Create Instance'. For 500+ streams, choose an `n2-standard-4` or higher.</li><li>Select Ubuntu. Configure <strong>firewall rules</strong> to allow the specific UDP/TCP ports WebRTC needs.</li></ol>", completed: false }
+                    ]
+                },
+                {
+                    stage: "Stage 3: User-Facing Services",
+                    description: "Configure how users securely connect and authenticate.",
+                     steps: [
+                        { id: 's3-1', service: "Setup Firebase Authentication", instructions: "Handle user sign-up/login. <ol><li>Go to the <strong>Firebase Console</strong>.</li><li>Find your project, go to <strong>Authentication</strong>.</li><li>'Get Started' and enable Email/Password, Google, etc. This is where your user account data will live.</li></ol>", completed: false },
+                        { id: 's3-2', service: "Setup API Gateway", instructions: "Create a secure front door for Cloud Run. <ol><li>In GCP console, find <strong>API Gateway</strong>.</li><li>Create an OpenAPI spec file that defines your API paths (e.g., `/users`, `/streams`).</li><li>Create a 'Gateway' and attach your spec.</li><li>Configure it to route requests to Cloud Run. Now you can change the Cloud Run setting to 'Allow internal traffic only', making your gateway the only way in.</li></ol>", completed: false }
+                    ]
+                },
+                {
+                    stage: "Stage 4: Performance & Security",
+                    description: "Protect your app and ensure a fast experience.",
+                     steps: [
+                        { id: 's4-1', service: "Load Balancer, CDN & WAF", instructions: "This is a multi-service step. <ol><li>Configure an <strong>External HTTP(S) Load Balancer</strong>.</li><li>Point its 'backend' to your API Gateway.</li><li>Check the box to <strong>Enable Cloud CDN</strong>. This caches responses and speeds up your API.</li><li>In <strong>Cloud Armor</strong>, create a security policy (e.g., blocking common web attacks) and attach it to your load balancer's frontend.</li></ol>", completed: false }
+                    ]
+                },
+                {
+                    stage: "Stage 5: Go-Live & Operations",
+                    description: "Final steps before launch and ongoing maintenance.",
+                    steps: [
+                        { id: 's5-1', service: "Cloud DNS", instructions: "Point your domain `pixelgasm.com` to your app. <ol><li>In GCP Console, find <strong>Cloud DNS</strong>.</li><li>Create a public zone for `pixelgasm.com`.</li><li>Create an 'A' record pointing your domain to the IP address of the Load Balancer you created in Stage 4.</li></ol>", completed: false },
+                        { id: 's5-2', service: "Setup Monitoring & Alerts", instructions: "Don't fly blind. Know when things go wrong. <ol><li>Explore <strong>Cloud Monitoring</strong>. Create a dashboard with key metrics: Cloud Run 5xx error rate, CPU usage, DB latency.</li><li>Create alerting policies to notify you via email if error rates spike or CPU usage gets too high. This is non-negotiable for a reliable service.</li></ol>", completed: false },
+                        { id: 's5-3', service: "Set a Budget Alert", instructions: "This is the most important safeguard for a solo founder. Prevent surprise bills. <ol><li>In the GCP Console, go to <strong>Billing > Budgets & alerts</strong>.</li><li>Click 'Create budget'. Set a monthly amount you are comfortable with (e.g., $50).</li><li>Set alert thresholds. A common practice is to set alerts at 50%, 90%, and 100% of your budget. This gives you early warning.</li></ol>", completed: false },
+                        { id: 's5-4', service: "Perform Load Testing", instructions: "Before announcing your launch, simulate heavy traffic. <ol><li>Use a tool like k6 or JMeter to simulate 500+ users.</li><li>Watch your Monitoring dashboard to see if your services scale as expected. Adjust Cloud Run's min/max instances based on results.</li></ol>", completed: false }
+                    ]
+                }
+            ];
+
+            const detailsTitle = document.getElementById('details-title');
+            const detailsComponent = document.getElementById('details-component');
+            const detailsJustification = document.getElementById('details-justification');
+            
+            function updateDetails(serviceId) {
+                const service = servicesData.find(s => s.id === serviceId);
+                if (!service) return;
+                detailsTitle.textContent = service.service;
+                detailsComponent.textContent = service.component;
+                detailsJustification.innerHTML = `<p>${service.justification}</p>`;
+                const currentSelected = document.querySelector('.service-box.selected');
+                if (currentSelected) { currentSelected.classList.remove('selected'); }
+                document.getElementById(`service-${serviceId}`).classList.add('selected');
+            }
+
+            document.querySelectorAll('.service-box').forEach(box => {
+                box.addEventListener('click', () => {
+                    const serviceId = box.id.replace('service-', '');
+                    updateDetails(serviceId);
+                });
+            });
+
+            function createManagementChart() {
+                const ctx = document.getElementById('serviceChart').getContext('2d');
+                const sortedServices = [...servicesData].sort((a, b) => b.managementLevel - a.managementLevel);
+                const labels = sortedServices.map(s => s.service);
+                const data = sortedServices.map(s => s.managementLevel);
+                const backgroundColors = data.map(level => level === 3 ? 'rgba(14, 165, 233, 0.7)' : level === 2 ? 'rgba(20, 184, 166, 0.7)' : 'rgba(139, 92, 246, 0.7)');
+                new Chart(ctx, { type: 'bar', data: { labels, datasets: [{ label: 'Management Level', data, backgroundColor: backgroundColors, borderWidth: 2, borderRadius: 4 }] },
+                    options: { indexAxis: 'y', responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false }, tooltip: { callbacks: { label: ctx => { let l = ctx.raw === 3 ? 'Serverless' : ctx.raw === 2 ? 'Managed' : 'IaaS'; return `${ctx.dataset.label}: ${l}`; } } } },
+                    scales: { x: { beginAtZero: true, max: 3, grid: { color: '#e2e8f0' }, ticks: { stepSize: 1, callback: v => (v === 1 ? 'IaaS' : v === 2 ? 'Managed' : v === 3 ? 'Serverless' : '') } }, y: { grid: { display: false } } } }
+                });
+            }
+
+            function saveProgress() {
+                try {
+                    localStorage.setItem('pixelgasm_progress', JSON.stringify(planData));
+                } catch (e) {
+                    console.error("Could not save progress to localStorage.", e);
+                }
+            }
+            
+            function updateProgress() {
+                const allSteps = planData.flatMap(stage => stage.steps);
+                const completedSteps = allSteps.filter(step => step.completed).length;
+                const totalSteps = allSteps.length;
+                const percentage = totalSteps > 0 ? Math.round((completedSteps / totalSteps) * 100) : 0;
+                
+                document.getElementById('progress-bar').style.width = `${percentage}%`;
+                document.getElementById('progress-percentage').textContent = `${percentage}%`;
+                generateMarkdown();
+            }
+
+            function generateMarkdown() {
+                let markdown = "";
+                planData.forEach(stage => {
+                    markdown += `## ${stage.stage}\n\n`;
+                    stage.steps.forEach(step => {
+                        if (step.completed) {
+                            markdown += `- [x] ~~${step.service}~~\n`;
+                        } else {
+                            markdown += `- [ ] ${step.service}\n`;
+                        }
+                    });
+                    markdown += "\n";
+                });
+                document.getElementById('markdown-export-textarea').value = markdown;
+            }
+
+            function createAccordion() {
+                const container = document.getElementById('accordion-container');
+                if(!container) return; 
+                
+                container.innerHTML = ''; 
+                
+                planData.forEach((item, index) => {
+                    const div = document.createElement('div');
+                    div.className = 'bg-white border border-slate-200/80 rounded-xl shadow-sm overflow-hidden';
+                    div.innerHTML = `
+                        <button class="accordion-header w-full flex justify-between items-center text-left p-5 focus:outline-none">
+                            <div class="flex items-baseline">
+                                <span class="text-xl font-bold text-teal-600 mr-4">${index}</span>
+                                <div><h3 class="text-xl font-bold text-slate-800">${item.stage}</h3><p class="text-sm text-slate-500">${item.description}</p></div>
+                            </div>
+                            <span class="accordion-icon text-2xl text-slate-500 transform">▶</span>
+                        </button>
+                        <div class="accordion-content">
+                            <div class="p-6 pt-0 space-y-4">
+                                ${item.steps.map(step => `
+                                    <div class="flex items-start space-x-3 p-4 bg-slate-50/80 rounded-lg border border-slate-200/80">
+                                        <input type="checkbox" id="step-${step.id}" data-id="${step.id}" class="step-checkbox mt-1.5 h-5 w-5 rounded border-gray-300 text-teal-600 focus:ring-teal-500" ${step.completed ? 'checked' : ''}>
+                                        <label for="step-${step.id}" class="flex-1">
+                                            <div class="font-bold text-slate-700">${step.service}</div>
+                                            <div class="text-sm">${step.instructions}</div>
+                                        </label>
+                                    </div>
+                                `).join('')}
+                            </div>
+                        </div>
+                    `;
+                    container.appendChild(div);
+                });
+
+                document.querySelectorAll('.accordion-header').forEach(header => {
+                    header.addEventListener('click', () => {
+                        const content = header.nextElementSibling;
+                        const icon = header.querySelector('.accordion-icon');
+                        const isOpen = content.style.maxHeight;
+                        document.querySelectorAll('.accordion-content').forEach(c => c.style.maxHeight = null);
+                        document.querySelectorAll('.accordion-icon').forEach(i => i.style.transform = 'rotate(0deg)');
+                        if (!isOpen) {
+                            content.style.maxHeight = content.scrollHeight + "px";
+                            icon.style.transform = 'rotate(90deg)';
+                        }
+                    });
+                });
+                
+                document.querySelectorAll('.step-checkbox').forEach(checkbox => {
+                    checkbox.addEventListener('change', (e) => {
+                        const stepId = e.target.dataset.id;
+                        planData.forEach(stage => {
+                            stage.steps.forEach(step => {
+                                if (step.id === stepId) {
+                                    step.completed = e.target.checked;
+                                }
+                            });
+                        });
+                        saveProgress();
+                        updateProgress();
+                    });
+                });
+            }
+
+            function loadState() {
+                try {
+                    const savedProgress = localStorage.getItem('pixelgasm_progress');
+                    if (savedProgress) {
+                        const savedPlanData = JSON.parse(savedProgress);
+                         planData.forEach((stage, stageIndex) => {
+                            if (savedPlanData[stageIndex]) {
+                                stage.steps.forEach((step, stepIndex) => {
+                                    if (savedPlanData[stageIndex].steps[stepIndex]) {
+                                        step.completed = savedPlanData[stageIndex].steps[stepIndex].completed;
+                                    }
+                                });
+                            }
+                        });
+                    }
+
+                    const savedNotes = localStorage.getItem('pixelgasm_notes');
+                    if(savedNotes) {
+                        document.getElementById('notes-textarea').value = savedNotes;
+                    }
+                } catch (e) {
+                    console.error("Could not load state from localStorage.", e);
+                }
+            }
+
+            function setupNoteSaving() {
+                const saveBtn = document.getElementById('save-notes-btn');
+                const notesArea = document.getElementById('notes-textarea');
+                saveBtn.addEventListener('click', () => {
+                    try {
+                        localStorage.setItem('pixelgasm_notes', notesArea.value);
+                        saveBtn.textContent = 'Notes Saved!';
+                        setTimeout(() => {
+                            saveBtn.textContent = 'Save Notes';
+                        }, 2000);
+                    } catch (e) {
+                        console.error("Could not save notes to localStorage.", e);
+                    }
+                });
+            }
+
+            function setupCopyToClipboard() {
+                const copyBtn = document.getElementById('copy-markdown-btn');
+                const markdownArea = document.getElementById('markdown-export-textarea');
+                copyBtn.addEventListener('click', () => {
+                    markdownArea.select();
+                    document.execCommand('copy');
+                    copyBtn.textContent = 'Copied!';
+                    setTimeout(() => {
+                        copyBtn.textContent = 'Copy to Clipboard';
+                    }, 2000);
+                });
+            }
+            
+            loadState();
+            updateDetails('cloudRun');
+            createManagementChart();
+            createAccordion();
+            updateProgress();
+            setupNoteSaving();
+            setupCopyToClipboard();
+        });
+    </script>
+
+</body>
+</html>
