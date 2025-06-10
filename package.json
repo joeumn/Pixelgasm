@@ -1,7 +1,8 @@
 {
   "dependencies": {
     "@sentry/react": "^9.27.0",
-    "@sentry/tracing": "^7.120.3"
+    "@sentry/tracing": "^7.120.3",
+    "lucide-react": "^0.514.0"
   },
   "devDependencies": {
     "@testing-library/jest-dom": "^6.6.3",
